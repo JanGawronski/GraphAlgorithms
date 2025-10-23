@@ -1,0 +1,33 @@
+from stoer_wagner import Stoer_Wagner
+from ford_fulkerson import solution as Ford_Fulkerson
+from dimacs import loadWeightedGraph, readSolution
+from pathlib import Path
+
+def test():
+    for name, function in [("Stoer-Wagner", Stoer_Wagner), ("Ford-Fulkerson", Ford_Fulkerson)]:
+        correct = {}
+        incorrect = {}
+
+        base = Path(__file__).resolve().parent
+        file = base / "graphs"
+        for file in file.iterdir():
+            if file.is_file():
+                V, E = loadWeightedGraph(str(file))
+                expected = int(readSolution(str(file)))
+                result = function(V, E)
+                if result == expected:
+                    correct[file.name] = result
+                else:
+                    incorrect[file.name] = (expected, result)
+
+        if incorrect:
+            print(f"{name}:")
+            print("Incorrect results:")
+            for fname, (expected, result) in incorrect.items():
+                print(f"{fname}: expected {expected}, got {result}")
+            print(f"Total correct: {len(correct)}, Total incorrect: {len(incorrect)}")
+        else:
+            print(f"All tests passed for {name}! Total tests: {len(correct)}")
+
+if __name__ == "__main__":
+    test()
